@@ -13,6 +13,8 @@ ANSWER_KEYS = {
     "2.1": ["04268ce0bfee9aa4", "bab2a03a738c6c52", "64c6b3f031739ba6", "687d3e84b2410a7f", "e13735486dd60d02"],
     "2.2": ["0ee9b238856c4009", "d4b810ffabf91f06", "97e932f5f1152a22", "9a48ef1d56f9486e", "73dd7e63e9520fba"],
     "2.3": ["3a1f55ad7ca2ef4c", "9aa641593aa023fb", "dc63de847a4f1f33", "1d4ed8e9f8de28a2", "b815a5a466519bcf"],
+    "3.1": ["5d444e5017ac72ea", "cc67ad376334abc1", "fa865a1f726a4193", "95ea8574b78c3899", "c33cf810b1bd6e7b"],
+    "3.2": ["bc5f798e1ed0cd17", "2f53d3d8d45fc00d", "a6dba849cef153f0", "eb5ae016e7433fee", "42baf7c9bcbce2df"],
 }
 
 _DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
