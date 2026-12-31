@@ -8,6 +8,8 @@
 
 بخشی از پروژه‌ی [جزوه: نقشه‌ی راه آموزش مهندسی کامپیوتر به فارسی](https://github.com/jozveh-ce/roadmap).
 
+🌐 **نسخه‌ی وب درس‌ها:** [jozveh-ce.github.io/git-github](https://jozveh-ce.github.io/git-github/)؛ همه‌ی درس‌ها با تصویر، کد، خروجی و بررسی خودکار پرسش‌ها، بدون نیاز به نمایشگر نوت‌بوک GitHub.
+
 ## ✨ در این مسیر چه چیزی هست؟
 
 - 📓 **۱۵ درس** در قالب نوت‌بوک Jupyter، با **۱۷۸ سلول کد** که روی سیستم خودتان اجرا می‌شوند؛
@@ -98,7 +100,7 @@ jupyter lab
 
 **گام ۳:** یا پوشه را در **VS Code** باز کنید، افزونه‌ی **Jupyter** را نصب کنید و هسته‌ی پایتون را انتخاب کنید. سلول‌ها را به ترتیب اجرا کنید؛ به لطف «ساعت ساختگی» زمین بازی، شناسه‌ی کامیت‌های شما دقیقاً با خروجی‌های درس یکی می‌شود.
 
-> 🌐 **نکته:** نمایش نوت‌بوک‌ها در خود سایت GitHub از سرویس جداگانه‌ای انجام می‌شود که از ایران همیشه در دسترس نیست. اگر درسی در GitHub باز نشد، مخزن را clone کنید و نوت‌بوک را در VS Code یا JupyterLab باز کنید؛ اجرای محلی همیشه کار می‌کند.
+> 🌐 **نکته:** نمایش نوت‌بوک‌ها در خود سایت GitHub از سرویس جداگانه‌ای انجام می‌شود که از ایران همیشه در دسترس نیست. اگر درسی در GitHub باز نشد، آن را در [نسخه‌ی وب](https://jozveh-ce.github.io/git-github/) بخوانید، یا [فایل zip همه‌ی درس‌ها](https://jozveh-ce.github.io/git-github/downloads/git-github-lessons.zip) را بگیرید و در VS Code یا JupyterLab اجرا کنید.
 
 > 💡 Google Colab و Kaggle از ایران در دسترس نیستند؛ همه‌ی درس‌ها فقط به پایتون و گیت نیاز دارند و روی هر لپ‌تاپ معمولی، بدون GPU و بدون فیلترشکن اجرا می‌شوند.
 
@@ -119,6 +121,7 @@ git-github/
 │   └── 06-pro-git/              lessons 6.1-6.3 + images/
 ├── cheatsheet/                  printable cheat sheet (PDF)
 ├── assets/                      track banner and social preview
+├── site/ + tools/build_site.py  course website (built by .github/workflows/pages.yml)
 └── requirements.txt
 ```
 
