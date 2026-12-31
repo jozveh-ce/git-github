@@ -15,3 +15,10 @@ fieldset{border:1px solid var(--edge);margin:16px 0;border-radius:15px;min-width
 @media print{.top,.buttons,.copy,.rail,.nav,.footer,.skip,.finish,.stripe,.toolbar,.stack{display:none}.layout{display:block}.reader,.container{border:none;width:100%;padding:0}body,html,.reader,code,pre{background:white!important;color:black!important}pre{white-space:pre-wrap;max-height:none}.md,figure,pre,table{break-inside:avoid}}
 
 .modal-link{display:inline-flex;white-space:nowrap;align-items:center}.quiz legend{max-width:98%}.reader article blockquote pre{max-width:100%}.md p[align=center] img{display:block;margin:0 auto}.reader figure figcaption{font-size:.85rem;color:var(--soft)}
+
+/* Readable facts without horizontal scrolling, including narrow screens. */
+.lesson-facts{display:grid;grid-template-columns:1fr 1.6fr 1fr 1fr 1fr;gap:1px;border-radius:14px;overflow:hidden;border:1px solid var(--edge);background:var(--edge);line-height:1.75;margin:1.1rem 0 1.25rem}
+.lesson-facts div{padding:10px 12px;background:var(--panel);min-width:0}
+.lesson-facts dt{font-size:.78rem;color:var(--soft);font-weight:600}
+.lesson-facts dd{font-size:.91rem;color:var(--bright);font-weight:670;margin:2px 0 0}
+@media(max-width:800px){.lesson-facts{grid-template-columns:1fr 1fr}.lesson-facts div:nth-child(2){grid-row:1;grid-column:1/-1}.lesson-facts div{padding:8px 12px}.lesson-facts dd{margin:0;font-size:.88rem}.lesson-facts dt{font-size:.75rem}.stack .pill{padding:5px 9px}.stack{justify-content:flex-start;gap:6px}}

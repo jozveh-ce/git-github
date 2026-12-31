@@ -1,6 +1,6 @@
 """Local-first Jozveh reader. Build with: python tools/build_site.py --out _site
 
-The source of truth is the set of reviewed notebook files. This program renders
+The source of truth is the set of committed notebook files. This program renders
 stored outputs and Markdown; it never executes any notebook or quiz module.
 """
 from __future__ import annotations
@@ -32,6 +32,8 @@ REPO = 'https://github.com/jozveh-ce/' + TRACK
 URL = 'https://jozveh-ce.github.io/' + TRACK + '/'
 ROADMAP = 'https://github.com/jozveh-ce/roadmap'
 ZIP = 'downloads/' + TRACK + '-lessons.zip'
+OFFLINE = 'downloads/' + TRACK + '-offline.zip'
+OFFLINE_BUTTON = f'<a class="btn" href="{OFFLINE}" download>مطالعهٔ آفلاین ↓</a>'
 PDF = 'cheatsheet/' + TRACK + '-cheatsheet-fa.pdf'
 MD = MarkdownIt('commonmark', {'html': True, 'breaks': False}).enable('table').enable('strikethrough')
 FA = str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹')
@@ -191,7 +193,7 @@ def home(pages, image_count):
     return f'''<main id="main" class="container">
     <div class="hero"><div><div class="eyebrow">مهندسی کامپیوتر · مسیر {fa(COURSE['number'])}</div>
     <h1>{COURSE['heading']}</h1><p>{COURSE['intro']}</p>
-    <div class="buttons"><a class="btn main" href="{pages[0]['page']}">شروع از صفر ←</a><a class="btn" href="{ZIP}" download>دانلود دوره ↓</a><a class="btn" href="#setup">روش اجرا</a></div><div class="resume"><a id="resume" hidden></a></div></div>{hero_art()}</div>
+    <div class="buttons"><a class="btn main" href="{pages[0]['page']}">شروع از صفر ←</a><a class="btn" href="{ZIP}" download>دانلود دوره ↓</a><a class="btn" href="#setup">روش اجرا</a>{OFFLINE_BUTTON}</div><div class="resume"><a id="resume" hidden></a></div></div>{hero_art()}</div>
     <div class="metrics">{metrics}</div>
     <details class="guide" id="setup"><summary>اولین بار است؟ راه‌اندازی و روش مطالعه</summary>{setup}</details>
     <section id="lessons"><div class="between title-row"><div><div class="eyebrow">فهرست مسیر</div><h2>از کجا ادامه می‌دهید؟</h2></div>
@@ -241,6 +243,16 @@ def block(cell, page_id, index, out):
     return ''.join(chunks)
 
 
+def compact_facts(match):
+    table = match.group()
+    labels = re.findall(r'<th(?: [^>]*)?>(.*?)</th>', table, re.S)
+    values = re.findall(r'<td(?: [^>]*)?>(.*?)</td>', table, re.S)
+    if len(labels) != 5 or len(values) != 5 or 'پیش‌نیاز' not in labels[-1]:
+        return table
+    items = ''.join(f'<div><dt>{key}</dt><dd>{value}</dd></div>' for key, value in zip(labels, values))
+    return f'<dl class="lesson-facts">{items}</dl>'
+
+
 def reader(pages,index,folder):
     lesson = pages[index]
     lid = lesson['id']
@@ -260,9 +272,12 @@ def reader(pages,index,folder):
             content = quiz(s,lesson['keys'])
         else:
             s = '\n'.join(row for row in s.split('\n') if '🏠 فهرست مسیر' not in row)
+            s = s.replace(URL+'#setup', '../index.html#setup')
             s = s.replace(REPO+'/tree/main/cheatsheet','../index.html#cheatsheet')
             s = re.sub(re.escape(REPO)+r'/blob/main/lessons/([\w-]+)/([\w-]+)\.ipynb',r'../\1/\2.html',s)
             content = re.sub(r'<img\b[^>]+>',figure,MD.render(s))
+        if '<h1>' in content and '<table>' in content:
+            content = re.sub(r'<table>.*?</table>', compact_facts, content, count=1, flags=re.S)
         content = re.sub(r'<h2>(.*?)</h2>',heading,content)
         parts.append(f'<section class="md">{content}</section>')
     body='\n'.join(parts)
@@ -296,6 +311,27 @@ def make_zip(dst,pages,images):
             if p.is_symlink() or not p.resolve().is_relative_to(ROOT):
                 raise ValueError('Unexpected bundle path')
             archive.write(p,f'{TRACK}/{p.relative_to(ROOT).as_posix()}')
+
+
+
+
+def offline_edition(out):
+    """Keep a local reader, including the notebook bundle, usable after extraction."""
+    target = out / OFFLINE
+    files = sorted(p for p in out.rglob('*') if p.is_file() and p != target)
+    with zipfile.ZipFile(target, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+        for path in files:
+            if path.is_symlink() or not path.resolve().is_relative_to(out):
+                raise ValueError('Unexpected site path')
+            if path.name.startswith('.') or path.name in ('404.html', 'sitemap.xml'):
+                continue
+            entry = f'{TRACK}-offline/{path.relative_to(out).as_posix()}'
+            if path.name == 'index.html':
+                page = path.read_text(encoding='utf-8')
+                page = page.replace(OFFLINE_BUTTON, '<span class="micro">نسخهٔ آفلاین · منابع بیرونی و GitHub به اینترنت نیاز دارند.</span>')
+                archive.writestr(entry, page.encode('utf-8'))
+            else:
+                archive.write(path, entry)
 
 
 def build(out):
@@ -339,6 +375,7 @@ def build(out):
     (out/'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{locs}</urlset>',encoding='utf-8')
     (out/'.nojekyll').touch()
     make_zip(out/ZIP,pages,images)
+    offline_edition(out)
     print(f'{TRACK}: {len(pages)} lessons, {len(images)} illustrations and {sum(len(p["keys"]) for p in pages)} questions')
 
 

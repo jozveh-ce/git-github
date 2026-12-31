@@ -10,6 +10,8 @@
 
 🌐 **نسخه‌ی وب درس‌ها:** [jozveh-ce.github.io/git-github](https://jozveh-ce.github.io/git-github/)؛ همه‌ی درس‌ها با تصویر، کد، خروجی و بررسی خودکار پرسش‌ها، بدون نیاز به نمایشگر نوت‌بوک GitHub.
 
+[مطالعهٔ آفلاین در مرورگر](https://jozveh-ce.github.io/git-github/downloads/git-github-offline.zip) · [ادامه با پایتون از صفر تا پروژه‌های هوش مصنوعی](https://jozveh-ce.github.io/python/)
+
 ## ✨ در این مسیر چه چیزی هست؟
 
 - 📓 **۱۵ درس** در قالب نوت‌بوک Jupyter، با **۱۷۹ سلول کد** که روی سیستم خودتان اجرا می‌شوند؛
