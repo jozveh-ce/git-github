@@ -1,41 +1,61 @@
 {
-  "repo": "git-github",
-  "number": "00",
-  "short": "گیت و گیت‌هاب",
-  "title": "گیت و گیت‌هاب از صفر، با مثال و تمرین",
-  "heading": "گیت و گیت‌هاب<br><em>از اولین کامیت</em>",
-  "intro": "تغییرهای یک پروژهٔ واقعی را مرحله‌به‌مرحله دنبال کنید؛ از اولین فایل و رفع تعارض تا همکاری، آزمون خودکار و انتشار نسخه. برای شروع به حساب گیت‌هاب نیاز ندارید.",
-  "art": "شاخه‌ای با دو کامیت که دوباره به شاخهٔ اصلی می‌پیوندد",
-  "terminal": "cafe / git log",
-  "search": "مثلاً شاخه، تعارض، rebase یا CI",
-  "modules": {
-    "01-git-basics": [
-      "مبانی گیت",
-      "#F05032"
-    ],
-    "02-github-basics": [
-      "شروع کار با GitHub",
-      "#2F81F7"
-    ],
-    "03-branching": [
-      "شاخه‌ها",
-      "#3FB950"
-    ],
-    "04-collaboration": [
-      "همکاری",
-      "#A371F7"
-    ],
-    "05-automation-and-release": [
-      "خودکارسازی و انتشار",
-      "#E3A008"
-    ],
-    "06-pro-git": [
-      "گیت حرفه‌ای",
-      "#DB61A2"
-    ]
-  },
-  "paper_figures": true,
-  "bundle": [
-    "cheatsheet/README.md"
+ "repo": "git-github",
+ "number": "00",
+ "short": "Git و GitHub",
+ "title": "Git و GitHub؛ از صفر تا پروژهٔ تیمی",
+ "heading": "Git و GitHub<br><em>از اولین Commit</em>",
+ "intro": "با مثال‌های واقعی، اولین Repository را بسازید، یک Merge Conflict را حل کنید و از Issue تا Code Review و Release جلو بروید. شروع مسیر به حساب GitHub نیاز ندارد.",
+ "art": "دو مسیر Commit که دوباره Merge می‌شوند",
+ "terminal": "cafe / git log",
+ "search": "مثلاً Branch، تعارض، rebase یا CI",
+ "modules": {
+  "01-git-basics": [
+   "Git Basics",
+   "#F05032"
+  ],
+  "02-github-basics": [
+   "شروع با GitHub",
+   "#2F81F7"
+  ],
+  "03-branching": [
+   "Branch، Merge و Rebase",
+   "#3FB950"
+  ],
+  "04-collaboration": [
+   "کار تیمی با GitHub",
+   "#A371F7"
+  ],
+  "05-automation-and-release": [
+   "GitHub Actions و Release",
+   "#E3A008"
+  ],
+  "06-pro-git": [
+   "Git پیشرفته",
+   "#DB61A2"
   ]
+ },
+ "paper_figures": true,
+ "bundle": [
+  "cheatsheet/README.md",
+  "site/fonts/OFL.txt",
+  "projects/team-release/.github/ISSUE_TEMPLATE/feature.md",
+  "projects/team-release/.github/pull_request_template.md",
+  "projects/team-release/.github/workflows/tests.yml",
+  "projects/team-release/LICENSE",
+  "projects/team-release/menu.py",
+  "projects/team-release/README.md",
+  "projects/team-release/REVIEW.md",
+  "projects/team-release/test_menu.py",
+  "STUDY.md",
+  "SOURCES.md",
+  "tools/README.md"
+ ],
+ "exams": {
+  "1.3": "exam-1",
+  "2.3": "exam-2",
+  "3.2": "exam-3",
+  "4.2": "exam-4",
+  "5.2": "exam-5",
+  "6.3": "exam-6"
+ }
 }

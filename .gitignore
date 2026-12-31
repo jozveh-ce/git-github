@@ -17,3 +17,4 @@ Thumbs.db
 
 # Website build output (tools/build_site.py)
 _site/
+.ruff_cache/
