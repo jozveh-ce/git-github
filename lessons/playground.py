@@ -1,9 +1,6 @@
 """
-ابزار «زمین بازی» برای درس‌های مسیر Git و GitHub
-
-همه‌ی دستورها داخل پوشه‌ی playground کنار نوت‌بوک اجرا می‌شوند و به فایل‌های دیگر دست نمی‌زنند
-ساعت ساختگی این ابزار تاریخ کامیت‌ها را ثابت نگه می‌دارد؛ پس اگر سلول‌ها را به ترتیب اجرا کنید،
-شناسه‌ی کامیت‌های شما دقیقاً با خروجی‌های درس یکی می‌شود
+ابزار تمرین محلی گیت. فقط دستورهای نمونهٔ بازبینی‌شده را اجرا کنید.
+هر درس در پوشهٔ جداگانه کار می‌کند. ساعت نمونه ثابت است اما نسخه و تنظیمات گیت می‌توانند خروجی را تغییر دهند.
 """
 
 import os
@@ -26,11 +23,18 @@ _state = {"repo": None, "clock": _START}
 
 def playground():
     """مسیر پوشه‌ی زمین بازی"""
-    return Path.cwd() / "playground"
+    return Path.cwd() / "playground" / _state.get("lesson", "example")
 
 
 def _environment(user=None):
-    env = os.environ.copy()
+    # Do not inherit a parent's repo, identity, filters, hooks or signing preferences.
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    env.update(
+        GIT_CONFIG_GLOBAL=os.devnull,
+        GIT_DEFAULT_HASH="sha1",
+        GIT_DEFAULT_REF_FORMAT="files",
+        GIT_CEILING_DIRECTORIES=str(playground().parent),
+    )
     stamp = _state["clock"].strftime("%Y-%m-%dT%H:%M:%S+03:30")
     env.update(
         GIT_AUTHOR_DATE=stamp,
@@ -77,6 +81,8 @@ def _where(cwd):
 
 
 def _execute(command, cwd, user, merge_streams=True):
+    if not _where(cwd).resolve().is_relative_to(playground().resolve()):
+        raise ValueError("پوشهٔ اجرا خارج از زمین بازی است")
     result = subprocess.run(
         command,
         shell=True,
@@ -113,18 +119,28 @@ def _remove_readonly(function, path, *_):
     function(path)
 
 
-def reset_playground():
-    """زمین بازی را پاک می‌کند و از نو می‌سازد"""
+def reset_playground(lesson="example"):
+    """فقط تمرین قبلی همین درس را پاک می‌کند، آن هم با نشانهٔ اختصاصی"""
+    if not re.fullmatch(r"(?:[0-9]+[.][0-9]+|example)", lesson):
+        raise ValueError("شمارهٔ درس معتبر نیست")
+    _state["lesson"] = lesson
     root = playground()
+    marker = root / ".jozveh-sandbox"
+    label = f"jozveh-git:{lesson}:temporary"
+    if root.parent.resolve() != Path.cwd().resolve() / "playground" or root.resolve() != root.parent.resolve() / lesson:
+        raise RuntimeError("برای تمرین از پوشهٔ واقعی استفاده کنید، نه پیوند")
     if root.exists():
+        if not marker.is_file() or marker.is_symlink() or marker.read_text(encoding="utf-8") != label:
+            raise FileExistsError("پوشهٔ موجود متعلق به این تمرین نیست؛ ابتدا آن را جابه‌جا کنید")
         if sys.version_info >= (3, 12):
             shutil.rmtree(root, onexc=_remove_readonly)
         else:
             shutil.rmtree(root, onerror=_remove_readonly)
     root.mkdir(parents=True)
+    marker.write_text(label, encoding="utf-8")
     _state["repo"] = None
     _state["clock"] = _START
-    print("🧹 زمین بازی آماده است: playground")
+    print(f"🧹 زمین بازی آماده است: playground/{lesson}")
 
 
 def configure(path, user=DEFAULT_USER):
@@ -137,41 +153,51 @@ def configure(path, user=DEFAULT_USER):
 
 def new_repo(name, user=DEFAULT_USER, bare=False):
     """یک مخزن تازه در زمین بازی می‌سازد؛ دستورهای بعدی در همین مخزن اجرا می‌شوند"""
-    path = playground() / name
+    path = (playground() / name).resolve()
+    if not path.is_relative_to(playground().resolve()):
+        raise ValueError("مسیر باید داخل زمین بازی باشد")
     path.mkdir(parents=True)
     run("git init --bare -b main" if bare else "git init -b main", cwd=path, quiet=True)
     if bare:
-        print(f"☁️ مخزن سرور ساخته شد: playground/{name}")
+        print(f"☁️ مخزن سرور ساخته شد: playground/{playground().name}/{name}")
     else:
         configure(path, user)
         _state["repo"] = path
-        print(f"📁 مخزن تازه ساخته شد: playground/{name}")
+        print(f"📁 مخزن تازه ساخته شد: playground/{playground().name}/{name}")
     return path
 
 
 def use(path):
     """از این به بعد دستورها را در این پوشه اجرا می‌کند"""
+    if not Path(path).resolve().is_relative_to(playground().resolve()):
+        raise ValueError("این مسیر خارج از زمین بازی است")
     _state["repo"] = Path(path)
     print(f"📂 حالا در پوشه‌ی {Path(path).name} هستیم")
 
 
 def write(path, text):
     """یک فایل متنی در مخزن فعلی می‌نویسد؛ پایان خط در همه‌ی سیستم‌عامل‌ها یکسان است"""
-    target = _where(None) / path
+    target = (_where(None) / path).resolve()
+    if not target.is_relative_to(playground().resolve()):
+        raise ValueError("مسیر باید داخل زمین بازی باشد")
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text, encoding="utf-8", newline="\n")
 
 
 def append(path, text):
     """متنی را به انتهای یک فایل اضافه می‌کند"""
-    target = _where(None) / path
+    target = (_where(None) / path).resolve()
+    if not target.is_relative_to(playground().resolve()):
+        raise ValueError("مسیر باید داخل زمین بازی باشد")
     with target.open("a", encoding="utf-8", newline="\n") as file:
         file.write(text)
 
 
 def show(path):
     """محتوای یک فایل را با شماره‌ی خط نشان می‌دهد"""
-    target = _where(None) / path
+    target = (_where(None) / path).resolve()
+    if not target.is_relative_to(playground().resolve()):
+        raise ValueError("مسیر باید داخل زمین بازی باشد")
     print(f"📄 {path}")
     for number, line in enumerate(target.read_text(encoding="utf-8").splitlines(), start=1):
         print(f"{number:>3} │ {line}")
