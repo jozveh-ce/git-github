@@ -40,6 +40,10 @@ def _environment(user=None):
         GIT_PAGER="cat",
         LC_ALL="C.UTF-8",
         LANG="C.UTF-8",
+        # پایان خط یکسان در همه‌ی سیستم‌عامل‌ها، حتی برای clone (نیازمند Git 2.31 یا جدیدتر)
+        GIT_CONFIG_COUNT="1",
+        GIT_CONFIG_KEY_0="core.autocrlf",
+        GIT_CONFIG_VALUE_0="false",
     )
     if user:
         name, email = user
@@ -70,12 +74,13 @@ def _where(cwd):
     return _state["repo"] or playground()
 
 
-def _execute(command, cwd, user):
+def _execute(command, cwd, user, merge_streams=True):
     result = subprocess.run(
         command,
         shell=True,
         cwd=_where(cwd),
-        capture_output=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT if merge_streams else subprocess.PIPE,
         text=True,
         encoding="utf-8",
         errors="replace",
@@ -90,7 +95,7 @@ def run(command, cwd=None, user=None, quiet=False):
     result = _execute(command, cwd, user)
     if not quiet:
         print(f"{_where(cwd).name} $ {_clean(command)}")
-        output = _clean((result.stdout + result.stderr).rstrip())
+        output = _clean(result.stdout.rstrip())
         if output:
             print(output)
         print()
@@ -98,7 +103,7 @@ def run(command, cwd=None, user=None, quiet=False):
 
 def capture(command, cwd=None, user=None):
     """دستور را بی‌صدا اجرا و خروجی‌اش را به‌شکل متن برمی‌گرداند"""
-    return _clean(_execute(command, cwd, user).stdout.strip())
+    return _clean(_execute(command, cwd, user, merge_streams=False).stdout.strip())
 
 
 def _remove_readonly(function, path, *_):
