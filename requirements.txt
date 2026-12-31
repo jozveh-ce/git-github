@@ -1,0 +1,3 @@
+# Packages needed to run the notebooks of this track.
+# Lesson 1 uses only the Python standard library plus Git.
+jupyterlab>=4
