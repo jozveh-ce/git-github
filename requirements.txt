@@ -1,3 +1,4 @@
 # Packages needed to run the notebooks of this track.
-# Lesson 1 uses only the Python standard library plus Git.
+# The lessons themselves use only Git and the Python standard library;
+# JupyterLab is the notebook interface (VS Code with the Jupyter extension also works).
 jupyterlab>=4
