@@ -10,6 +10,7 @@ def check_1_1(lab, solve):
     if answer is NotImplemented:
         return NotImplemented
     assert lab.git("ls-tree", "-r", "--name-only", "HEAD") == "notes.txt", "فقط notes.txt باید در Commit باشد."
+    assert lab.blob("HEAD:notes.txt") == b"hello\n", "متن اولیهٔ یادداشت را بدون تغییر Commit کنید."
     assert lab.git("show", "-s", "--format=%s") == "Start notes", "Commit Message را بررسی کنید."
     assert lab.git("rev-list", "--count", "HEAD") == "1", "یک Commit کافی است."
     return True
@@ -20,12 +21,15 @@ def check_1_2(lab, solve):
     lab.record("hours.txt", "8\n", "Initial hours")
     lab.write("menu.txt", "tea and coffee\n")
     lab.write("hours.txt", "9\n")
+    head = lab.git("rev-parse", "HEAD")
     answer = solve(lab)
     if answer is NotImplemented:
         return NotImplemented
     assert lab.git("diff", "--cached", "--name-only") == "menu.txt", "Index باید فقط تغییر منو را ببیند."
     assert lab.git("diff", "--name-only") == "hours.txt", "ساعت باید فقط در Working Tree تغییر کرده باشد."
-    assert lab.git("rev-list", "--count", "HEAD") == "2", "نباید Commit جدیدی بسازید."
+    assert lab.git("rev-parse", "HEAD") == head, "HEAD نباید جابه‌جا شود."
+    assert lab.blob(":menu.txt") == b"tea and coffee\n", "متن اولیهٔ ویرایش منو در Index نیست."
+    assert lab.path("hours.txt").read_bytes() == b"9\n", "ویرایش ساعت را عوض نکنید."
     return True
 
 
@@ -163,12 +167,12 @@ def check_5_2(lab, solve):
 
 def check_6_1(lab, solve):
     lab.record("price.py", "price = 40\n", "Start")
+    original = lab.blob("HEAD:price.py")
     answer = solve(lab)
     if answer is NotImplemented:
         return NotImplemented
-    body = lab.git("show", "HEAD:price.py")
-    assert body.startswith("# SPDX-License-Identifier: MIT\n"), "سطر SPDX را کنترل کنید."
-    assert "price = 40" in body, "کد قبلی باید بماند."
+    expected = b"# SPDX-License-Identifier: MIT\n" + original
+    assert lab.blob("HEAD:price.py") == expected, "فقط سطر SPDX را اضافه کنید؛ بقیهٔ کد باید دقیقاً حفظ شود."
     return True
 
 

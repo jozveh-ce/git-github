@@ -6,6 +6,10 @@
 
 **[اولین درس](https://jozveh-ce.github.io/git-github/01-git-basics/01-what-is-git.html)** · [سایت و جست‌وجو](https://jozveh-ce.github.io/git-github/) · [بستهٔ Notebook و پروژه‌ها](https://jozveh-ce.github.io/git-github/downloads/git-github-lessons.zip) · [مطالعهٔ آفلاین](https://jozveh-ce.github.io/git-github/downloads/git-github-offline.zip) · [برگهٔ مرور PDF](cheatsheet/git-github-cheatsheet-fa.pdf)
 
+**[کارگاه‌های ۶ فصل](https://jozveh-ce.github.io/git-github/#workshops)** · [پروژهٔ تکمیلی: بازبینی تغییر قیمت پیش از Merge](https://jozveh-ce.github.io/git-github/06-pro-git/03-pro-toolbox.html#project-lab)
+
+در پایان هر فصل، یک مسئله را در سه مرحله حل کنید. جواب عددی را در مرورگر بسنجید، روش را بنویسید و حالت مرزی را با پاسخ تشریحی مقایسه کنید. در Notebook، پروژه و Testها را با بستهٔ کامل اجرا کنید.
+
 بدون حساب GitHub هم می‌توانید از اولین Repository شروع کنید، با `git add -p` تغییرها را جدا کنید، Conflict را حل کنید، Interactive Rebase را در یک Branch خصوصی امتحان کنید و در پروژهٔ نهایی از Issue به Release برسید.
 
 **۱۵ درس · ۶ آزمون فصل · ۱۰۰ سؤال · ۶۰ تمرین** · مسیر ۰۰ از [جزوه · مهندسی کامپیوتر به فارسی](https://github.com/jozveh-ce) · [همهٔ مسیرها](https://github.com/jozveh-ce/roadmap)

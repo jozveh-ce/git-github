@@ -45,6 +45,13 @@ class Studio:
             raise RuntimeError(message or 'git command failed')
         return result.stdout.strip()
 
+    def blob(self, spec):
+        """Return the exact committed or staged bytes, including final newlines."""
+        return subprocess.check_output(
+            ['git', 'cat-file', 'blob', spec],
+            cwd=self.path('.'), env=self.env, timeout=45,
+        )
+
     def write(self, name, content, repo='app'):
         target = self.path(name, repo)
         target.parent.mkdir(parents=True, exist_ok=True)
